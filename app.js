@@ -5,9 +5,6 @@ const APP_CONFIG = {
     // URL MAIN WEBHOOK (Script 1)
     googleAppsScriptWebhook: "https://script.google.com/macros/s/AKfycbw5yuRCJla7st-ZR2L77g9Idb29IwahI_fwuW1hhNNmvJGihDGUDbVHsmHmwcxZpA9cVQ/exec",
     
-    // URL ABSENSI (Script 2)
-    absenScriptUrl: "https://script.google.com/macros/s/AKfycbzNE6dsxslf32JfH74l5HuO0K-zyStL716pPEVYTqD21jGzTjM9ROcH37w5j9r4apZv9A/exec",
-    
     allowedImageTypes: ['image/png', 'image/jpeg', 'image/webp'],
     maxImageSize: 10 * 1024 * 1024
 };
@@ -271,10 +268,8 @@ function showApp() {
     const dukopsBtn = document.getElementById('btnDukops');
     if (dukopsBtn) dukopsBtn.classList.add('active');
     const dukopsContent = document.getElementById('dukopsContent');
-    const absenContent = document.getElementById('absenContent');
     const hanpanganContent = document.getElementById('hanpanganContent');
     if (dukopsContent) dukopsContent.style.display = 'block';
-    if (absenContent) absenContent.style.display = 'none';
     if (hanpanganContent) hanpanganContent.style.display = 'none';
     if (hanpanganContent) hanpanganContent.classList.remove('active');
 }
@@ -297,51 +292,26 @@ window.exitApp = function() {
 // ================= NAVIGASI TAB =================
 window.showDukops = function() {
     const dukopsContent = document.getElementById('dukopsContent');
-    const absenContent = document.getElementById('absenContent');
     const hanpanganContent = document.getElementById('hanpanganContent');
     if (dukopsContent) dukopsContent.style.display = 'block';
-    if (absenContent) absenContent.style.display = 'none';
     if (hanpanganContent) hanpanganContent.style.display = 'none';
     if (hanpanganContent) hanpanganContent.classList.remove('active');
     const btnDukops = document.getElementById('btnDukops');
-    const btnAbsen = document.getElementById('btnAbsen');
     const btnHanpangan = document.getElementById('btnHanpangan');
     if (btnDukops) btnDukops.classList.add('active');
-    if (btnAbsen) btnAbsen.classList.remove('active');
     if (btnHanpangan) btnHanpangan.classList.remove('active');
     currentApp = 'dukops';
 };
 
-window.showAbsenTab = function() {
-    const dukopsContent = document.getElementById('dukopsContent');
-    const absenContent = document.getElementById('absenContent');
-    const hanpanganContent = document.getElementById('hanpanganContent');
-    if (dukopsContent) dukopsContent.style.display = 'none';
-    if (absenContent) absenContent.style.display = 'block';
-    if (hanpanganContent) hanpanganContent.style.display = 'none';
-    if (hanpanganContent) hanpanganContent.classList.remove('active');
-    const btnDukops = document.getElementById('btnDukops');
-    const btnAbsen = document.getElementById('btnAbsen');
-    const btnHanpangan = document.getElementById('btnHanpangan');
-    if (btnDukops) btnDukops.classList.remove('active');
-    if (btnAbsen) btnAbsen.classList.add('active');
-    if (btnHanpangan) btnHanpangan.classList.remove('active');
-    if (typeof loadAbsenTahun === 'function') loadAbsenTahun();
-};
-
 window.showHanpangan = function() {
     const dukopsContent = document.getElementById('dukopsContent');
-    const absenContent = document.getElementById('absenContent');
     const hanpanganContent = document.getElementById('hanpanganContent');
     if (dukopsContent) dukopsContent.style.display = 'none';
-    if (absenContent) absenContent.style.display = 'none';
     if (hanpanganContent) hanpanganContent.style.display = 'block';
     if (hanpanganContent) hanpanganContent.classList.add('active');
     const btnDukops = document.getElementById('btnDukops');
-    const btnAbsen = document.getElementById('btnAbsen');
     const btnHanpangan = document.getElementById('btnHanpangan');
     if (btnDukops) btnDukops.classList.remove('active');
-    if (btnAbsen) btnAbsen.classList.remove('active');
     if (btnHanpangan) btnHanpangan.classList.add('active');
 };
 
@@ -941,7 +911,7 @@ async function processSubmission() {
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, newW, newH);
         
-        const jpgBase64 = c.toDataURL('image/jpeg', JPEG_QUALITY).split('base64,')[1];
+        const jpegBase64 = c.toDataURL('image/jpeg', JPEG_QUALITY).split('base64,')[1];
 
         // === 2. BUAT DATA WATERMARK JSON (ARRAY SESUAI CONTOH) ===
         const watermarkData = [
@@ -953,9 +923,9 @@ async function processSubmission() {
             }
         ];
 
-        // === 3. SUSUN ZIP (jpg + txt + json) ===
+        // === 3. SUSUN ZIP (jpeg + txt + json) ===
         const zip = new JSZip();
-        zip.file(`${baseFileName}.jpg`, jpgBase64, { base64: true });
+        zip.file(`${baseFileName}.jpeg`, jpegBase64, { base64: true });
         zip.file(`${baseFileName}.txt`, narasiContent);
         zip.file(`${baseFileName}.json`, JSON.stringify(watermarkData, null, 2));
         if (narasiResult?.combinedText) {
@@ -1104,114 +1074,6 @@ function speakTargetReached(wilayahName, count, monthYear) {
 }
 
 function showThankYouPopup(desaName, count) { }
-
-// ================= TAB ABSEN =================
-(function() {
-    var SCRIPT_URL = APP_CONFIG.absenScriptUrl;
-    var CACHE_KEY_ABSEN = 'absensi_dukops_data';
-    var CACHE_EXPIRY = 30 * 60 * 1000;
-    var isOnlineAbsen = navigator.onLine;
-    var currentDataAbsen = null;
-    var tahunSelect = document.getElementById('absenTahunSelect');
-    var bulanSelect = document.getElementById('absenBulanSelect');
-    var resultContainer = document.getElementById('absenResultContainer');
-
-    if (tahunSelect) tahunSelect.onchange = onTahunChange;
-    window.addEventListener('online', function() { isOnlineAbsen = true; loadAbsenTahun(); });
-    window.addEventListener('offline', function() { isOnlineAbsen = false; });
-
-    function loadAbsenTahun() {
-        if (!tahunSelect) return;
-        tahunSelect.disabled = true; tahunSelect.innerHTML = '<option>⏳ Mohon tunggu....</option>';
-        var cached = getCacheAbsen();
-        if (cached && cached.years && cached.years.length > 0) { populateTahunSelect(cached.years); tahunSelect.disabled = false; }
-        if (!isOnlineAbsen) { if (!cached || !cached.years) tahunSelect.innerHTML = '<option>❌ Offline - no data</option>'; return; }
-        fetch(SCRIPT_URL + '?action=getYears', { signal: createAbortSignal(15000) }).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function(y) {
-            if (y && y.length > 0) { populateTahunSelect(y); saveToCacheAbsen({ years: y, months: null, data: null }); }
-            else throw new Error('Tidak ada data');
-        }).catch(function() { if (!cached || !cached.years) tahunSelect.innerHTML = '<option>❌ Gagal memuat</option>'; })
-        .finally(function() { if (tahunSelect) tahunSelect.disabled = false; });
-    }
-
-    function populateTahunSelect(y) {
-        if (!tahunSelect) return;
-        tahunSelect.innerHTML = '<option value="">-- Pilih Tahun --</option>';
-        for (var i = 0; i < y.length; i++) {
-            var o = document.createElement('option'); o.value = y[i]; o.textContent = y[i]; tahunSelect.appendChild(o);
-        }
-        if (y.length > 0) { tahunSelect.value = y[0]; onTahunChange(); }
-    }
-
-    function onTahunChange() {
-        if (!tahunSelect || !bulanSelect) return;
-        var t = tahunSelect.value;
-        if (!t) { bulanSelect.innerHTML = '<option>Pilih tahun dulu</option>'; bulanSelect.disabled = true; return; }
-        bulanSelect.disabled = true; bulanSelect.innerHTML = '<option>⏳ Memuat...</option>';
-        var c = getCacheAbsen();
-        if (c && c.months && c.months[t]) { populateBulanSelect(c.months[t]); bulanSelect.disabled = false; return; }
-        if (!isOnlineAbsen) { bulanSelect.innerHTML = '<option>❌ Offline</option>'; bulanSelect.disabled = false; return; }
-        fetch(SCRIPT_URL + '?action=getMonths&tahun=' + encodeURIComponent(t), { signal: createAbortSignal(15000) }).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function(m) {
-            if (m && m.length > 0) {
-                populateBulanSelect(m); var uc = getCacheAbsen() || {}; uc.months = uc.months || {}; uc.months[t] = m; saveToCacheAbsen(uc);
-            } else bulanSelect.innerHTML = '<option>Tidak ada data</option>';
-            bulanSelect.disabled = false;
-        }).catch(function() { bulanSelect.innerHTML = '<option>❌ Gagal memuat</option>'; bulanSelect.disabled = false; });
-    }
-
-    function populateBulanSelect(m) {
-        if (!bulanSelect) return;
-        bulanSelect.innerHTML = '<option value="">-- Pilih Bulan --</option>';
-        for (var i = 0; i < m.length; i++) {
-            var o = document.createElement('option'); o.value = m[i].num || m[i]; o.textContent = m[i].name || m[i]; bulanSelect.appendChild(o);
-        }
-        bulanSelect.onchange = function() { if (this.value) { loadDataAbsen(); } else { if (resultContainer) resultContainer.innerHTML = ''; } };
-        if (bulanSelect.value) loadDataAbsen();
-    }
-
-    function loadDataAbsen() {
-        if (!tahunSelect || !bulanSelect) return;
-        var t = tahunSelect.value, b = bulanSelect.value;
-        if (!t || !b) { if (resultContainer) resultContainer.innerHTML = '<div class="absen-card">Pilih tahun dan bulan</div>'; return; }
-        showLoadingAbsen();
-        var c = getCacheAbsen(), ck = t + '_' + b;
-        if (c && c.data && c.data[ck]) {
-            var cd = c.data[ck];
-            if (Date.now() - cd.timestamp < CACHE_EXPIRY) { displayDataAbsen(cd.data); currentDataAbsen = cd.data; return; }
-        }
-        if (!isOnlineAbsen) { showErrorAbsen('Tidak ada koneksi'); return; }
-        fetch(SCRIPT_URL + '?action=getData&tahun=' + encodeURIComponent(t) + '&bulan=' + encodeURIComponent(b), { signal: createAbortSignal(15000) })
-        .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function(d) {
-            currentDataAbsen = d; displayDataAbsen(d);
-            var uc = getCacheAbsen() || {}; uc.data = uc.data || {}; uc.data[ck] = { data: d, timestamp: Date.now() }; saveToCacheAbsen(uc);
-        }).catch(function(e) { showErrorAbsen('Gagal: ' + e.message); });
-    }
-
-    function displayDataAbsen(d) {
-        if (!resultContainer) return;
-        if (d.error) { showErrorAbsen(d.error); return; }
-        var td = d.total_desa || 0, dh = '';
-        for (var i = 0; i < d.details.length; i++) {
-            var de = d.details[i], cls = '', txt = '', icon = '';
-            if (de.status === 'LENGKAP') { cls = 'absen-status-lengkap'; icon = '✅'; txt = 'LENGKAP'; }
-            else if (de.status === 'BELUM_LENGKAP') { cls = 'absen-status-belum-lengkap'; icon = '⚠️'; txt = 'BL'; }
-            else { cls = 'absen-status-belum'; icon = '❌'; txt = 'BELUM'; }
-            var w = (de.status === 'LENGKAP') ? '#4caf50' : ((de.status === 'BELUM_LENGKAP') ? '#ff9800' : '#f44336');
-            dh += '<div class="absen-desa-item" onclick="window.showDetailAbsen(\'' + escapeHtml(de.nama) + '\',' + de.jumlah_file + ',' + de.persentase + ',\'' + de.status + '\')"><div class="absen-desa-name">' + icon + ' ' + escapeHtml(de.nama) + '</div><div class="absen-desa-stats">' + de.jumlah_file + '/9</div><div class="absen-desa-progress"><div class="absen-desa-progress-bar"><div class="absen-desa-progress-fill" style="width:' + de.persentase + '%;background:' + w + '"></div></div></div><div class="absen-status-badge ' + cls + '">' + txt + '</div></div>';
-        }
-        resultContainer.innerHTML = '<div class="absen-card"><div class="absen-stats-grid"><div class="absen-stat-card"><div class="absen-stat-value" style="color:#1a73e8;">' + d.total_desa + '</div><div class="absen-stat-label">DESA</div></div><div class="absen-stat-card"><div class="absen-stat-value" style="color:#4caf50;">' + d.desa_lengkap + '</div><div class="absen-stat-label">LENGKAP</div></div><div class="absen-stat-card"><div class="absen-stat-value" style="color:#ff9800;">' + d.desa_belum_lengkap + '</div><div class="absen-stat-label">BL</div></div><div class="absen-stat-card"><div class="absen-stat-value" style="color:#f44336;">' + d.desa_belum + '</div><div class="absen-stat-label">BELUM</div></div></div><div style="font-size:0.7rem;font-weight:600;margin:10px 0 5px;">📋 DAFTAR DESA (' + d.total_desa + ')</div><div class="absen-desa-list">' + dh + '</div></div>';
-    }
-
-    function getCacheAbsen() { try { var c = localStorage.getItem(CACHE_KEY_ABSEN); if (c) return JSON.parse(c); } catch (e) {} return null; }
-    function saveToCacheAbsen(d) { try { localStorage.setItem(CACHE_KEY_ABSEN, JSON.stringify(d)); } catch (e) {} }
-    function showLoadingAbsen() { if (resultContainer) resultContainer.innerHTML = '<div class="absen-loading"><div class="absen-spinner"></div><p>Mohon Tunggu ...</p></div>'; }
-    function showErrorAbsen(m) { if (resultContainer) resultContainer.innerHTML = '<div class="absen-card" style="color:#f44336;">⚠️ ' + escapeHtml(m) + '</div>'; }
-    function escapeHtml(t) { if (!t) return ''; return t.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
-    window.showDetailAbsen = function(n, j, p, s) { alert((s === 'LENGKAP' ? '✅ ' : (s === 'BELUM_LENGKAP' ? '⚠️ ' : '❌ ')) + n + '\n' + j + '/9 (' + p + '%)'); };
-    window.loadAbsenTahun = loadAbsenTahun;
-})();
 
 // ================= SERVICE WORKER =================
 const isFileProtocol = getIsFileProtocol();

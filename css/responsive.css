@@ -70,11 +70,6 @@
         font-size: 14px !important;
     }
     
-    /* ----- ABSEN ----- */
-    .absen-stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    
     /* ----- SPLASH ----- */
     .splash-title-center {
         font-size: 26px;
@@ -254,37 +249,6 @@
         padding: 10px !important;
     }
     
-    /* ----- ABSEN ----- */
-    .absen-stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-    }
-    
-    .absen-stat-value {
-        font-size: 1.1rem;
-    }
-    
-    .absen-desa-item {
-        flex-wrap: wrap;
-        gap: 4px;
-        padding: 4px 6px;
-    }
-    
-    .absen-desa-name {
-        flex: 1 1 100%;
-        font-size: 11px;
-    }
-    
-    .absen-desa-progress {
-        min-width: 40px;
-    }
-    
-    .absen-status-badge {
-        font-size: 9px;
-        min-width: 40px;
-        padding: 1px 4px;
-    }
-    
     /* ----- SPLASH ----- */
     .splash-title-center {
         font-size: 20px;
@@ -433,12 +397,6 @@
     
     .nav-btn i {
         font-size: 9px !important;
-    }
-    
-    /* ----- ABSEN ----- */
-    .absen-btn {
-        font-size: 10px;
-        padding: 4px 8px;
     }
     
     /* ----- JADWAL ----- */

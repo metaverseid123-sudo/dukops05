@@ -13,13 +13,13 @@ Sistem pelaporan digital untuk Babinsa Koramil 05 Sukasada. Aplikasi ini digunak
 - Isi narasi kegiatan secara otomatis dengan format yang konsisten
 - Generate preview foto dengan watermark desa, koordinat, dan tanggal
 - Ekspor laporan menjadi file ZIP berisi:
-  - foto kegiatan (`.png`)
+  - foto kegiatan (`.jpeg`)
   - narasi (`.txt`)
 - Upload laporan ke Google Drive
 - Tampilkan log file laporan terkirim per desa
 - Tampilan aplikasi versi PWA yang dapat diinstall
 - Service worker menyimpan aplikasi dan data wilayah agar dapat dibuka kembali saat offline
-- Menu absensi dan dashboard laporan pendukung
+- Dashboard laporan pendukung
 - Tab **LAPORAN** yang menggabungkan aplikasi dokumentasi 9 foto dalam satu tampilan
 - Sinkronisasi lokal otomatis: setiap laporan DUKOPS yang dikirim masuk ke slot foto dan narasi sesuai tanggal, lalu tersimpan sebagai draf pada browser/perangkat yang sama
 
@@ -77,7 +77,7 @@ Hasil build tersedia di folder `dist/`. Workflow GitHub Pages juga membangun dan
 
 ## PWA dan GitHub Pages
 
-Aplikasi tersedia di [https://babinsa05.github.io/tombolkd/](https://babinsa05.github.io/tombolkd/) dan dipublikasikan otomatis dari folder root branch `main` melalui GitHub Pages.
+Aplikasi tersedia di [https://metaverseid123-sudo.github.io/dukops05/](https://metaverseid123-sudo.github.io/dukops05/). Setiap push ke branch `main` membangun aplikasi ke folder `dist/` dan menerbitkannya melalui GitHub Pages.
 
 Gunakan tombol **Install App** bila browser menampilkan pilihan instalasi. Jika pilihan otomatis tidak tersedia di Android, gunakan menu browser **Install app** atau **Tambahkan ke layar utama**; di iPhone/iPad, buka menu Bagikan Safari lalu pilih **Tambahkan ke Layar Utama**. Proyek ini menyediakan PWA yang dapat dipasang dari browser, bukan file APK.
 
