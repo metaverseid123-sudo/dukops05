@@ -2,7 +2,7 @@
 
 **Versi aplikasi: 2.1.0**
 
-Sistem pelaporan digital untuk Babinsa Koramil 05 Sukasada. Aplikasi ini digunakan untuk membuat laporan kegiatan, mengunggah foto, menandai koordinat wilayah, serta menghasilkan arsip ZIP yang dapat didownload dan dikirim ke Google Drive.
+Sistem pelaporan digital untuk Babinsa Koramil 05 Sukasada. Aplikasi ini digunakan untuk membuat laporan kegiatan, mengunggah foto, menandai koordinat wilayah, serta menghasilkan arsip ZIP yang dikirim langsung ke Google Drive tanpa diunduh ke perangkat.
 
 ## Fitur utama
 
@@ -12,7 +12,7 @@ Sistem pelaporan digital untuk Babinsa Koramil 05 Sukasada. Aplikasi ini digunak
 - Unggah foto kegiatan dengan validasi orientasi landscape
 - Isi narasi kegiatan secara otomatis dengan format yang konsisten
 - Generate preview foto dengan watermark desa, koordinat, dan tanggal
-- Ekspor laporan menjadi file ZIP berisi:
+- Kirim laporan sebagai file ZIP langsung ke Google Drive, tanpa unduhan lokal. Arsip berisi:
   - foto kegiatan (`.jpeg`)
   - narasi (`.txt`)
 - Upload laporan ke Google Drive
