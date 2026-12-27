@@ -851,10 +851,9 @@ function hideLoading() { document.body.classList.remove('loading'); }
 
 function confirmSubmissionDialog() {
     return new Promise((resolve) => {
-        const confirmText = `Anda yakin ingin mengirim laporan untuk ${normalizeDesaName(selectedDesa).cleanName}?\n\nFile ZIP akan didownload dan dikirim ke Drive.`;
+        const confirmText = `Anda yakin ingin mengirim laporan untuk ${normalizeDesaName(selectedDesa).cleanName}?\n\nFile ZIP akan dikirim ke Google Drive tanpa diunduh ke perangkat.`;
         const modal = document.createElement('div');
-        modal.style.position = 'fixed'; modal.style.top = '0'; modal.style.left = '0'; modal.style.right = '0'; modal.style.bottom = '0';
-        modal.style.background = 'rgba(0,0,0,0.72)'; modal.style.display = 'flex'; modal.style.alignItems = 'center'; modal.style.justifyContent = 'center'; modal.style.zIndex = '999999';
+        modal.style.position = 'fixed'; modal.style.top = '0'; modal.style.left = '0'; modal.style.right = '0'; modal.style.bottom = '0'; modal.style.background = 'rgba(0,0,0,0.72)'; modal.style.display = 'flex'; modal.style.alignItems = 'center'; modal.style.justifyContent = 'center'; modal.style.zIndex = '999999';
         modal.innerHTML = `<div style="background:#0c1a24;border:2px solid #5bb9ff;border-radius:14px;padding:24px;width:min(440px,90vw);color:#fff;box-shadow:0 24px 60px rgba(0,0,0,0.6);">
             <div style="font-size:22px;font-weight:700;margin-bottom:12px;">Konfirmasi Laporan</div>
             <div style="font-size:15px;line-height:1.5;color:#d9ebff;white-space:pre-line;">${confirmText}</div>
@@ -900,7 +899,7 @@ async function processSubmission() {
         const namaDesa = desaInfo.cleanName;
         
         const baseFileName = `${namaDesa} ${day} ${monthNum} ${year}`;
-        const zipFileNameForDownload = `${baseFileName}.zip`;
+        const zipFileName = `${baseFileName}.zip`;
 
         const formattedDate = date.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
         const narasiContent = `${formattedDate}\tBabinsa ${namaDesa} ${narasi.trimStart()}`;
@@ -949,12 +948,6 @@ async function processSubmission() {
 
         const content = await zip.generateAsync({ type: "blob" });
 
-        const a = document.createElement("a");
-        const objectUrl = URL.createObjectURL(content);
-        a.href = objectUrl; a.download = zipFileNameForDownload;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
-
         try {
             const syncId = `dukops:${namaDesa.toLocaleLowerCase('id-ID')}:${year}-${monthNum}-${day}`;
             await window.DukopsReportSync.enqueue({
@@ -968,10 +961,10 @@ async function processSubmission() {
             showNotification(`Laporan tersimpan, tetapi belum tersinkron ke dokumentasi: ${syncError.message}`, "warning");
         }
 
-        const driveUploaded = await uploadToGoogleDrive(content, zipFileNameForDownload, selectedDesa, date);
+        const driveUploaded = await uploadToGoogleDrive(content, zipFileName, selectedDesa, date);
 
         if (driveUploaded) {
-            let desaData = updateDesaCounter(selectedDesa, zipFileNameForDownload);
+            let desaData = updateDesaCounter(selectedDesa, zipFileName);
             if (narasiResult?.archive) {
                 saveNarasiArchive(namaDesa, monthYear, narasiResult.archive);
             }
@@ -984,7 +977,7 @@ async function processSubmission() {
                 clearInputsAfterSuccessfulSend();
             }
         } else {
-            showNotification(`⚠ Laporan didownload, gagal simpan ke Drive`, "warning");
+            showNotification(`⚠ Laporan gagal disimpan ke Drive`, "warning");
             saveSubmittedDate(tanggalWaktu);
         }
     } catch (error) {
